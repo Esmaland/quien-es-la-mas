@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Quién es la más…?</title>
+<style>
+:root{--bg:#fff7f0;--card:#fff;--ink:#2b2230;--mut:#7a6d80;--acc:#d6336c;--acc2:#ffe3ee;--line:#f0dfe6}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1620;--card:#2a2230;--ink:#f6eef7;--mut:#b5a6bb;--acc:#ff6fa3;--acc2:#42263a;--line:#3d3144}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.2rem;margin:0 0 14px}
+.sub,.mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,input{font:inherit;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 10px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--acc)}
+button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff;width:100%;margin-top:12px}
+.primary:disabled{opacity:.4}
+.bar{height:26px;background:var(--acc2);border-radius:8px;margin:6px 0;position:relative;overflow:hidden}
+.bar>i{position:absolute;inset:0 auto 0 0;background:var(--acc);opacity:.85}
+.bar>span{position:relative;display:flex;justify-content:space-between;padding:3px 10px;font-size:.9rem;font-weight:600}
+.win{font-weight:700;color:var(--acc);margin:0 0 8px}.qt{font-weight:600;margin:0 0 4px}
+</style></head><body><main id="app"></main>
+<script>
+const CFG={qs:[{"t":"¿Quién crees que es la más fuerte físicamente de la casa?","o":"n"},{"t":"¿Quién crees que es la más divertida?","o":"n"},{"t":"¿Quién crees que es la más sincera?","o":"n"},{"t":"¿Quién es la más ruidosa de la casa?","o":"n"},{"t":"¿Quién crees que es la más enfermiza?","o":"n"},{"t":"¿Quién crees que cocina más rico?","o":"n"},{"t":"¿Quién crees que lleva más a su pareja sexual a la casa?","o":"n"},{"t":"¿Quién crees que es la más amable de la casa?","o":"n"},{"t":"¿Quién crees que es la más chismosa?","o":"n"},{"t":"¿Quién crees que es la más tragona?","o":"n"},{"t":"¿Quién crees que es la más lesbiana?","o":"n"},{"t":"¿Quién es la que más canta?","o":"n"},{"t":"¿Quién sale más a conocer CDMX?","o":"n"},{"t":"¿Quién es la favorita de Ale?","o":"n"},{"t":"¿Quién crees que es la que más pide comida a domicilio?","o":"n"},{"t":"¿Quién crees que tiene los outfits más exóticos?","o":"n"},{"t":"¿Quién crees que casi nunca está en la casa?","o":"n"},{"t":"¿Quién crees que comparte más con las demás?","o":"n"},{"t":"¿Quién crees que es la más reservada?","o":"n"},{"t":"Vota por el mejor platillo de esta noche","o":"d"}],names:["Ana","Fer","Mónica","Majo","Zai","Laura","Diana","Andrea"],dishes:["Complementos de Fer","Lasaña (Andre y Laura)","Ponche (Laura)","Green salad (Diana)","Clericot (Moni)","Arroz con leche (Majo)","Puré de papa (Ana)","Tinga (Zai)"],url:"https://awards-2343c-default-rtdb.firebaseio.com",hash:"a63fcd206c1911eb0e14d841bf0ed33f951b805632f0568936d18f45eb29f652"};
+const app=document.getElementById("app");
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const head=()=>{app.replaceChildren(el("h1",null,"¿Quién es la más…? \ud83d\udc85"),el("p","sub","Votación anónima"))};
+const opts=q=>q.o==="d"?CFG.dishes:CFG.names;
+let step=0,ans=[];
+
+function vote(){
+  head();
+  let done=null;try{done=localStorage.getItem("voted")}catch(e){}
+  if(done){app.append(el("div","card","Ya votaste desde este dispositivo. ¡Gracias! \ud83d\udc96"));return}
+  const q=CFG.qs[step],c=el("div","card");
+  c.append(el("div","mut","Pregunta "+(step+1)+" de "+CFG.qs.length),el("h2",null,q.t));
+  const g=el("div","grid");
+  opts(q).forEach((n,i)=>{const b=el("button",ans[step]===i?"sel":"",n);b.onclick=()=>{ans[step]=i;vote()};g.append(b)});
+  c.append(g);
+  const last=step===CFG.qs.length-1;
+  const nx=el("button","primary",last?"Enviar mis votos":"Siguiente");
+  nx.disabled=ans[step]==null;nx.onclick=()=>last?send():(step++,vote());
+  c.append(nx);
+  if(step>0){const bk=el("button",null,"Atrás");bk.style.cssText="width:100%;margin-top:8px;border-style:dashed";bk.onclick=()=>{step--;vote()};c.append(bk)}
+  app.append(c);
+}
+async function send(){
+  const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
+  try{
+    const r=await fetch(CFG.url+"/votes/"+id+".json",{method:"PUT",body:JSON.stringify({a:ans})});
+    if(!r.ok)throw new Error(r.status);
+    try{localStorage.setItem("voted","1")}catch(e){}
+    head();app.append(el("div","card","¡Listo! Tus votos se enviaron de forma anónima. \ud83d\udc96"));
+  }catch(e){alert("No se pudo enviar. Intenta de nuevo.")}
+}
+
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function results(){
+  head();
+  const f=el("div","card"),inp=el("input");inp.type="password";inp.placeholder="Clave";inp.style.width="100%";
+  const b=el("button","primary","Ver resultados");f.append(inp,b);app.append(f);
+  b.onclick=async()=>{
+    if(await sha(inp.value)!==CFG.hash){alert("Clave incorrecta");return}
+    const r=await fetch(CFG.url+"/votes.json"),d=(await r.json())||{},bal=Object.values(d);
+    head();app.append(el("p","mut",bal.length+" persona(s) votaron"));
+    const wins={};CFG.names.forEach(n=>wins[n]=0);
+    CFG.qs.forEach((q,qi)=>{
+      const o=opts(q),t=o.map(()=>0);
+      bal.forEach(v=>{const x=v.a&&v.a[qi];if(x!=null&&t[x]!=null)t[x]++});
+      const m=Math.max(...t),w=m>0?o.filter((_,i)=>t[i]===m):[];
+      if(q.o==="n")w.forEach(n=>wins[n]++);
+      const c=el("div","card");
+      c.append(el("p","qt",q.t),el("p","win",w.length?"\ud83c\udfc6 "+w.join(" y "):"Sin votos"));
+      o.map((n,i)=>[n,t[i]]).sort((a,b)=>b[1]-a[1]).forEach(([n,k])=>{
+        const bar=el("div","bar"),i=el("i");i.style.width=(m?k/m*100:0)+"%";
+        const s=el("span");s.append(el("b",null,n),el("b",null,String(k)));bar.append(i,s);c.append(bar)});
+      app.append(c);
+    });
+    const c=el("div","card");c.append(el("h2",null,"Preguntas ganadas"));
+    const mw=Math.max(1,...Object.values(wins));
+    Object.keys(wins).sort((a,b)=>wins[b]-wins[a]).forEach(n=>{
+      const bar=el("div","bar"),i=el("i");i.style.width=(wins[n]/mw*100)+"%";
+      const s=el("span");s.append(el("b",null,n),el("b",null,String(wins[n])));bar.append(i,s);c.append(bar)});
+    app.append(c);
+  };
+}
+location.hash==="#resultados"?results():vote();
+</script></body></html>
