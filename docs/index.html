@@ -24,14 +24,14 @@ button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
 const CFG={qs:[{"t":"¿Quién crees que es la más fuerte físicamente de la casa?","o":"n"},{"t":"¿Quién crees que es la más divertida?","o":"n"},{"t":"¿Quién crees que es la más sincera?","o":"n"},{"t":"¿Quién es la más ruidosa de la casa?","o":"n"},{"t":"¿Quién crees que es la más enfermiza?","o":"n"},{"t":"¿Quién crees que cocina más rico?","o":"n"},{"t":"¿Quién crees que lleva más a su pareja sexual a la casa?","o":"n"},{"t":"¿Quién crees que es la más amable de la casa?","o":"n"},{"t":"¿Quién crees que es la más chismosa?","o":"n"},{"t":"¿Quién crees que es la más tragona?","o":"n"},{"t":"¿Quién crees que es la más lesbiana?","o":"n"},{"t":"¿Quién es la que más canta?","o":"n"},{"t":"¿Quién sale más a conocer CDMX?","o":"n"},{"t":"¿Quién es la favorita de Ale?","o":"n"},{"t":"¿Quién crees que es la que más pide comida a domicilio?","o":"n"},{"t":"¿Quién crees que tiene los outfits más exóticos?","o":"n"},{"t":"¿Quién crees que casi nunca está en la casa?","o":"n"},{"t":"¿Quién crees que comparte más con las demás?","o":"n"},{"t":"¿Quién crees que es la más reservada?","o":"n"},{"t":"Vota por el mejor platillo de esta noche","o":"d"}],names:["Ana","Fer","Mónica","Majo","Zai","Laura","Diana","Andrea"],dishes:["Complementos de Fer","Lasaña (Andre y Laura)","Ponche (Laura)","Green salad (Diana)","Clericot (Moni)","Arroz con leche (Majo)","Puré de papa (Ana)","Tinga (Zai)"],url:"https://awards-2343c-default-rtdb.firebaseio.com",hash:"a63fcd206c1911eb0e14d841bf0ed33f951b805632f0568936d18f45eb29f652"};
 const app=document.getElementById("app");
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const head=()=>{app.replaceChildren(el("h1",null,"¿Quién es la más…? \ud83d\udc85"),el("p","sub","Votación anónima"))};
+const head=()=>{app.replaceChildren(el("h1",null,"¿Quién es la más…?"),el("p","sub","Votación anónima"))};
 const opts=q=>q.o==="d"?CFG.dishes:CFG.names;
 let step=0,ans=[];
 
 function vote(){
   head();
   let done=null;try{done=localStorage.getItem("voted")}catch(e){}
-  if(done){app.append(el("div","card","Ya votaste desde este dispositivo. ¡Gracias! \ud83d\udc96"));return}
+  if(done){app.append(el("div","card","Ya votaste desde este dispositivo. ¡Gracias!"));return}
   const q=CFG.qs[step],c=el("div","card");
   c.append(el("div","mut","Pregunta "+(step+1)+" de "+CFG.qs.length),el("h2",null,q.t));
   const g=el("div","grid");
@@ -50,7 +50,7 @@ async function send(){
     const r=await fetch(CFG.url+"/votes/"+id+".json",{method:"PUT",body:JSON.stringify({a:ans})});
     if(!r.ok)throw new Error(r.status);
     try{localStorage.setItem("voted","1")}catch(e){}
-    head();app.append(el("div","card","¡Listo! Tus votos se enviaron de forma anónima. \ud83d\udc96"));
+    head();app.append(el("div","card","¡Listo! Tus votos se enviaron de forma anónima."));
   }catch(e){alert("No se pudo enviar. Intenta de nuevo.")}
 }
 
@@ -70,7 +70,7 @@ async function results(){
       const m=Math.max(...t),w=m>0?o.filter((_,i)=>t[i]===m):[];
       if(q.o==="n")w.forEach(n=>wins[n]++);
       const c=el("div","card");
-      c.append(el("p","qt",q.t),el("p","win",w.length?"\ud83c\udfc6 "+w.join(" y "):"Sin votos"));
+      c.append(el("p","qt",q.t),el("p","win",w.length?""+w.join(" y "):"Sin votos"));
       o.map((n,i)=>[n,t[i]]).sort((a,b)=>b[1]-a[1]).forEach(([n,k])=>{
         const bar=el("div","bar"),i=el("i");i.style.width=(m?k/m*100:0)+"%";
         const s=el("span");s.append(el("b",null,n),el("b",null,String(k)));bar.append(i,s);c.append(bar)});
